@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Tracker & Book Finder - Presentation</title>
+    <!-- Importing Inter font for a highly modern, professional look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* High-Contrast Modern Palette */
+            --primary: #0d9488;         /* Vibrant Teal */
+            --primary-dark: #0f766e;    /* Deep Teal for text */
+            --primary-light: #ccfbf1;   /* Light Teal for badges */
+            --bg-color: #f8fafc;        /* Off-white background */
+            --surface: #ffffff;         /* Pure white slides */
+            --text-main: #0f172a;       /* Near black for maximum readability */
+            --text-muted: #475569;      /* Slate for secondary text */
+            --accent: #f97316;          /* Orange for highlights */
+            --accent-light: #fff7ed;    
+            --border: #e2e8f0;
+            --shadow-lg: 0 20px 40px -15px rgba(0,0,0,0.1);
+            --shadow-hover: 0 30px 60px -20px rgba(13, 148, 136, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(var(--border) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            font-size: clamp(16px, 1.5vw, 24px); /* Fluid base size */
+        }
+
+        /* Top Progress Bar */
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(13, 148, 136, 0.1);
+            position: fixed;
+            top: 0; left: 0; z-index: 100;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* Presentation Container */
+        .presentation-container {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            width: 100%;
+            perspective: 1000px;
+        }
+
+        /* Slide Styles - 16:9 Aspect Ratio */
+        .slide {
+            display: none;
+            width: 100%;
+            max-width: 1500px;
+            height: 85vh; /* Fixed height for consistency */
+            background: var(--surface);
+            padding: clamp(3rem, 5vw, 6rem) clamp(4rem, 6vw, 8rem);
+            border-radius: 32px;
+            box-shadow: var(--shadow-lg), 0 0 0 1px rgba(15, 23, 42, 0.03);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Staggered Animations for Slide Content */
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            animation: slideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .slide.active > * {
+            opacity: 0;
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        /* Staggering the children */
+        .slide.active > *:nth-child(1) { animation-delay: 0.1s; }
+        .slide.active > *:nth-child(2) { animation-delay: 0.2s; }
+        .slide.active > *:nth-child(3) { animation-delay: 0.3s; }
+        .slide.active > *:nth-child(4) { animation-delay: 0.4s; }
+        .slide.active > *:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes slideIn {
+            0% { opacity: 0; transform: scale(0.95) rotateX(2deg); }
+            100% { opacity: 1; transform: scale(1) rotateX(0deg); }
+        }
+
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography */
+        h1, h2, h3 { color: var(--text-main); letter-spacing: -0.04em; line-height: 1.1; }
+        
+        h1 { font-size: clamp(3rem, 5vw, 5.5rem); font-weight: 900; margin-bottom: 1.5rem; }
+        
+        h2 { 
+            font-size: clamp(2.5rem, 4vw, 4rem); 
+            font-weight: 800; 
+            margin-bottom: 2rem;
+            display: flex; align-items: center; gap: 1rem;
+        }
+        h2::before {
+            content: ""; display: block; width: clamp(12px, 1.5vw, 20px); height: clamp(12px, 1.5vw, 20px);
+            background: var(--primary); border-radius: 50%;
+        }
+
+        h3 { font-size: clamp(1.5rem, 2vw, 2rem); font-weight: 700; margin-top: 1rem; margin-bottom: 1rem; }
+        
+        p, li {
+            font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+            line-height: 1.6; color: var(--text-muted); margin-bottom: 1.25rem;
+        }
+
+        strong { color: var(--text-main); font-weight: 700; }
+        ul { margin-left: 2rem; margin-bottom: 2rem; }
+        li::marker { color: var(--primary); }
+
+        /* Custom Interactive Elements */
+        .badge {
+            background: var(--primary-light); color: var(--primary-dark); 
+            padding: 0.5rem 1.5rem; border-radius: 9999px; 
+            font-size: clamp(1rem, 1vw, 1.25rem); font-weight: 800;
+            display: inline-block; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.1em;
+        }
+
+        .user-story {
+            background: var(--bg-color); padding: 3rem; 
+            border-left: 8px solid var(--primary); border-radius: 0 24px 24px 0; 
+            font-size: clamp(1.25rem, 1.8vw, 2rem);
+            box-shadow: inset 0 2px 4px 0 rgba(0,0,0,0.02);
+            transition: transform 0.3s ease;
+        }
+        .user-story:hover { transform: translateX(10px); }
+        .user-story p { margin: 0; color: var(--primary-dark); font-style: italic; font-weight: 600; }
+
+        /* Interactive Grid Cards */
+        .interactive-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; margin-top: 1rem;
+        }
+        .card {
+            background: var(--surface); padding: 2.5rem; border-radius: 20px;
+            border: 2px solid var(--border); transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative; overflow: hidden;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--primary); transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease;
+        }
+        .card:hover { border-color: transparent; box-shadow: var(--shadow-hover); transform: translateY(-8px); }
+        .card:hover::before { transform: scaleX(1); }
+
+        /* Code Block Styling - Perfect TV Fit */
+        .code-container {
+            height: 100%; max-height: 60vh;
+            display: flex; flex-direction: column;
+            border-radius: 20px; overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .code-header {
+            background: #1e293b; padding: 1.25rem; display: flex; gap: 8px; align-items: center;
+            border-bottom: 1px solid #334155;
+        }
+        .dot { width: 14px; height: 14px; border-radius: 50%; }
+        .dot.red { background: #ff5f56; }
+        .dot.yellow { background: #ffbd2e; }
+        .dot.green { background: #27c93f; }
+
+        .code-body {
+            background-color: #0f172a; flex-grow: 1; overflow-y: auto; padding: 2rem;
+        }
+
+        pre {
+            color: #f8fafc; font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(0.9rem, 1.2vw, 1.25rem); /* Ensures it doesn't clip */
+            line-height: 1.6;
+        }
+        .highlight { color: #38bdf8; font-weight: 500;} 
+        .keyword { color: #f472b6; font-weight: 500;} 
+        .string { color: #a3e635; } 
+        .comment { color: #94a3b8; font-style: italic; } 
+
+        /* Architecture Diagram CSS */
+        .arch-diagram {
+            display: flex; align-items: center; justify-content: space-between;
+            margin: 3rem 0; padding: 2rem; background: var(--bg-color); border-radius: 24px;
+        }
+        .arch-diagram .box {
+            padding: 2.5rem 2rem; border-radius: 20px; background: var(--surface);
+            border: 3px solid var(--primary); font-weight: 800; font-size: clamp(1.25rem, 1.8vw, 2rem);
+            text-align: center; flex: 1; color: var(--text-main);
+            box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.15);
+            transition: transform 0.3s ease;
+        }
+        .arch-diagram .box:hover { transform: scale(1.05); }
+        .arch-diagram .sub-text { display: block; font-size: clamp(1rem, 1.2vw, 1.25rem); font-weight: 600; color: var(--text-muted); margin-top: 0.75rem; }
+        .arch-arrow { width: 40px; height: 40px; color: var(--primary); flex-shrink: 0; margin: 0 1rem; }
+
+        /* Floating Pill Controls */
+        .controls-container {
+            position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 50;
+        }
+        .controls {
+            display: flex; align-items: center; gap: 1rem;
+            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px);
+            padding: 0.75rem 1.5rem; border-radius: 9999px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0,0,0,0.05);
+        }
+        .progress-indicator { font-weight: 800; color: var(--text-main); font-size: 1.25rem; min-width: 80px; text-align: center; }
+        button {
+            background: transparent; color: var(--text-main); border: none; padding: 0.75rem 1.5rem;
+            font-size: 1.125rem; font-weight: 700; border-radius: 9999px; cursor: pointer;
+            transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem;
+        }
+        button:hover:not(:disabled) { background-color: var(--text-main); color: white; }
+        button:disabled { opacity: 0.2; cursor: not-allowed; }
+
+        /* Layout Utilities */
+        .split-layout { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 6rem); align-items: center; height: 100%; }
+        .split-layout.uneven { grid-template-columns: 1fr 1.5fr; }
+        .center-slide { text-align: center; align-items: center; }
+        .center-slide h2::before { display: none; } 
+    </style>
+</head>
+<body>
+
+    <!-- Top Progress Bar -->
+    <div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+
+    <div class="presentation-container">
+        
+        <!-- Slide 1: Title -->
+        <section class="slide active center-slide">
+            <span class="badge">Group 2</span>
+            <h1>Library Tracker<br><span style="color: var(--primary);">& Book Finder</span></h1>
+            <p style="font-size: clamp(1.5rem, 2vw, 2rem); color: var(--text-muted); font-weight: 500; margin-bottom: 4rem;">Integrative Programming and Technologies 1</p>
+            
+            <div style="background: var(--bg-color); padding: 3rem; border-radius: 24px; width: 100%; max-width: 1000px; border: 1px solid var(--border);">
+                <h3 style="color: var(--text-muted); margin-top: 0;">Team Members & Roles</h3>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem 3rem; margin-top: 1.5rem;">
+                    <span style="font-size: clamp(1.25rem, 1.5vw, 1.75rem); font-weight: 700;">Aaron <span style="color: var(--accent); font-weight: 800;">(Lead Developer)</span></span>
+                    <span style="font-size: clamp(1.25rem, 1.5vw, 1.75rem); font-weight: 600;">Lozada</span>
+                    <span style="font-size: clamp(1.25rem, 1.5vw, 1.75rem); font-weight: 600;">Dio</span>
+                    <span style="font-size: clamp(1.25rem, 1.5vw, 1.75rem); font-weight: 600;">Larga</span>
+                    <span style="font-size: clamp(1.25rem, 1.5vw, 1.75rem); font-weight: 600;">Estroso</span>
+                    <span style="font-size: clamp(1.25rem, 1.5vw, 1.75rem); font-weight: 600;">Topacio</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 2: Problem Statement -->
+        <section class="slide">
+            <h2>Problem Statement</h2>
+            <div class="split-layout">
+                <div>
+                    <h3 style="color: var(--accent); font-size: clamp(1.75rem, 2.5vw, 2.5rem);">The Problem</h3>
+                    <p>Keeping track of reading progress and organizing a library across physical and digital platforms is <strong>scattered, disjointed, and highly disorganized</strong>.</p>
+                    
+                    <h3 style="margin-top: 3rem; color: var(--primary); font-size: clamp(1.75rem, 2.5vw, 2.5rem);">Target User</h3>
+                    <p>Students, avid readers, and book enthusiasts looking for a unified organization system.</p>
+                </div>
+                <div class="user-story">
+                    <div style="margin-bottom: 1rem;">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </div>
+                    <p>"As a student, I want to easily search for books and track my reading progress in one unified app so I can manage my study materials efficiently."</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: The Proposed Solution -->
+        <section class="slide">
+            <h2>The Proposed Solution</h2>
+            <p style="font-size: clamp(1.5rem, 2vw, 2rem); margin-bottom: 2rem;">A responsive, full-stack web application that empowers users to search, save, and manage a personalized digital library.</p>
+            
+            <div class="interactive-grid">
+                <div class="card">
+                    <h3 style="color: var(--primary); margin-top: 0;">Live Discovery</h3>
+                    <p style="margin-bottom: 0;">Real-time book search using external APIs like Google Books and Open Library.</p>
+                </div>
+                <div class="card">
+                    <h3 style="color: var(--primary); margin-top: 0;">Personal Dashboard</h3>
+                    <p style="margin-bottom: 0;">Interactive UI to effortlessly track status: To Read, Reading, and Completed.</p>
+                </div>
+                <div class="card">
+                    <h3 style="color: var(--primary); margin-top: 0;">Robust Security</h3>
+                    <p style="margin-bottom: 0;">Secure user authentication (JWT) ensuring strict data privacy for every user.</p>
+                </div>
+                <div class="card">
+                    <h3 style="color: var(--primary); margin-top: 0;">Modern UI/UX</h3>
+                    <p style="margin-bottom: 0;">Clean, minimal, and lightning-fast interface built with industry-standard React.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Technology Stack -->
+        <section class="slide">
+            <h2>Technology Stack</h2>
+            <div class="split-layout" style="align-items: start; margin-top: 2rem;">
+                <div style="background: #f0fdf4; padding: 3rem; border-radius: 24px; border: 1px solid #bbf7d0;">
+                    <h3 style="color: #16a34a; font-size: clamp(1.5rem, 2vw, 2.25rem); margin-top:0;">Frontend & UI</h3>
+                    <ul style="margin-top: 1.5rem;">
+                        <li><strong>Languages:</strong> JavaScript (ES6+), HTML5, CSS3</li>
+                        <li><strong>Framework:</strong> Next.js (React)</li>
+                        <li><strong>Styling:</strong> TailwindCSS, ShadCN UI</li>
+                        <li><strong>Hosting:</strong> Vercel Platform</li>
+                    </ul>
+                </div>
+                <div style="background: #f8fafc; padding: 3rem; border-radius: 24px; border: 1px solid var(--border);">
+                    <h3 style="color: var(--primary); font-size: clamp(1.5rem, 2vw, 2.25rem); margin-top:0;">Backend & Infrastructure</h3>
+                    <ul style="margin-top: 1.5rem;">
+                        <li><strong>Server API:</strong> Node.js, Express.js</li>
+                        <li><strong>Database:</strong> PostgreSQL</li>
+                        <li><strong>ORM Tool:</strong> Prisma</li>
+                        <li><strong>External APIs:</strong> Google Books API</li>
+                        <li><strong>Hosting:</strong> Render Platform</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: System Architecture -->
+        <section class="slide">
+            <h2>System Architecture</h2>
+            <p>A decoupled 3-tier architecture ensuring maximum scalability and separation of concerns.</p>
+            
+            <div class="arch-diagram">
+                <div class="box">
+                    Frontend UI
+                    <span class="sub-text">Next.js / Vercel</span>
+                </div>
+                
+                <svg class="arch-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4M7 4L3 8M7 4L11 8M17 8v12M17 20l-4-4M17 20l4-4"/></svg>
+
+                <div class="box" style="border-color: var(--accent);">
+                    RESTful API
+                    <span class="sub-text">Express.js / Render</span>
+                </div>
+                
+                <svg class="arch-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4M7 4L3 8M7 4L11 8M17 8v12M17 20l-4-4M17 20l4-4"/></svg>
+
+                <div class="box">
+                    Database
+                    <span class="sub-text">PostgreSQL</span>
+                </div>
+            </div>
+
+            <div style="text-align: center; background: var(--accent-light); padding: 1.5rem; border-radius: 16px; display: inline-block; width: 100%;">
+                <p style="margin: 0; color: #c2410c;"><strong>Data Flow:</strong> Client Input ➔ Axios API Request ➔ Express Logic ➔ External API/Prisma DB</p>
+            </div>
+        </section>
+
+        <!-- Slide 6: The Integration Highlight -->
+        <section class="slide">
+            <h2>The "Integration" Highlight</h2>
+            <div class="split-layout">
+                <div>
+                    <h3 style="font-size: clamp(1.75rem, 2.5vw, 2.5rem); color: var(--primary);">Bridging the Gap</h3>
+                    <p>We successfully connected our independent Next.js frontend with the Node.js API using secure Axios requests. The backend acts as an orchestrator, handling business logic between the user, the PostgreSQL database, and third-party APIs.</p>
+                </div>
+                <div style="background: #fff1f2; border-left: 8px solid #e11d48; padding: 3rem; border-radius: 0 24px 24px 0;">
+                    <h3 style="color: #e11d48; margin-top: 0; font-size: clamp(1.75rem, 2.5vw, 2.5rem);">The Technical Challenge</h3>
+                    <p style="margin-bottom: 0;">Implementing strict <strong>Cross-Origin Resource Sharing (CORS)</strong> policies and maintaining <strong>JSON Web Token (JWT) cookies</strong> across two completely separate hosting environments (Vercel & Render).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 7: Live Demo -->
+        <section class="slide center-slide" style="background: var(--primary); color: white;">
+            <div style="background: rgba(255,255,255,0.2); width: clamp(100px, 10vw, 150px); height: clamp(100px, 10vw, 150px); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem auto; backdrop-filter: blur(10px); animation: pulse 2s infinite;">
+                <svg width="50%" height="50%" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 8%;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            </div>
+            <h1 style="color: white;">Project Demonstration</h1>
+            <p style="font-size: clamp(1.5rem, 2.5vw, 2.5rem); color: rgba(255,255,255,0.9);">Switching to live environment...</p>
+            
+            <style>
+                @keyframes pulse {
+                    0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4); }
+                    70% { box-shadow: 0 0 0 30px rgba(255, 255, 255, 0); }
+                    100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+                }
+            </style>
+        </section>
+
+        <!-- Slide 8: Code Snippet (The "Hero" Code) -->
+        <section class="slide">
+            <h2>Integration Code Snippet</h2>
+            <div class="split-layout uneven">
+                
+                <!-- Left: Logic Explanation -->
+                <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <h3 style="color: var(--accent); font-size: clamp(1.5rem, 2vw, 2rem);">The Logic Behind It</h3>
+                    <ul style="margin-left: 1.5rem; gap: 1rem; display: flex; flex-direction: column;">
+                        <li><strong>Destructuring:</strong> Captures the search query directly from the client's request body.</li>
+                        <li><strong>External Request:</strong> Uses <code>fetch</code> to query the live Google Books API asynchronously.</li>
+                        <li><strong>Data Transformation:</strong> Parses the JSON response to extract relevant volume info.</li>
+                        <li><strong>Prisma ORM:</strong> Instantly saves the formatted data into our PostgreSQL database with safety fallbacks.</li>
+                    </ul>
+                </div>
+
+                <!-- Right: Unclipped Code Window -->
+                <div class="code-container">
+                    <div class="code-header">
+                        <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+                        <span style="color: #64748b; font-family: sans-serif; font-size: 0.85rem; margin-left: 10px;">bookController.js</span>
+                    </div>
+                    <div class="code-body">
+<pre><code><span class="comment">// Backend Controller: Search & Save</span>
+<span class="keyword">export const</span> <span class="highlight">searchAndSaveBook</span> = <span class="keyword">async</span> (req, res) => {
+  <span class="keyword">const</span> { query } = req.body;
+  
+  <span class="comment">// 1. Fetch from External API</span>
+  <span class="keyword">const</span> response = <span class="keyword">await</span> fetch(
+    <span class="string">`https://googleapis.com/books/v1/volumes?q=${query}`</span>
+  );
+  <span class="keyword">const</span> data = <span class="keyword">await</span> response.json();
+  <span class="keyword">const</span> book = data.items[0].volumeInfo;
+
+  <span class="comment">// 2. Save to PostgreSQL via Prisma</span>
+  <span class="keyword">const</span> savedBook = <span class="keyword">await</span> prisma.book.create({
+    data: {
+      title: book.title,
+      author: book.authors[0] || <span class="string">'Unknown'</span>,
+      coverUrl: book.imageLinks?.thumbnail || <span class="string">''</span>
+    }
+  });
+  
+  <span class="keyword">return</span> res.json(savedBook);
+}</code></pre>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Slide 9: Challenges & Workarounds -->
+        <section class="slide">
+            <h2>Challenges & Workarounds</h2>
+            <div class="split-layout" style="align-items: stretch; margin-top: 2rem;">
+                <div style="background: #fef2f2; padding: 3rem; border-radius: 24px; border: 1px solid #fecaca; box-shadow: var(--shadow-lg);">
+                    <div style="background: #dc2626; color: white; width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </div>
+                    <h3 style="margin-top:0; color: #dc2626; font-size: clamp(1.5rem, 2vw, 2rem);">Bugs Encountered</h3>
+                    <ul style="margin-top: 1.5rem;">
+                        <li>Database connection timeouts and cold starts on Render's free hosting tier.</li>
+                        <li>Inconsistent external API data (e.g., missing author names or images) crashing the React UI.</li>
+                    </ul>
+                </div>
+                <div style="background: #f0fdf4; padding: 3rem; border-radius: 24px; border: 1px solid #bbf7d0; box-shadow: var(--shadow-lg);">
+                    <div style="background: #16a34a; color: white; width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </div>
+                    <h3 style="margin-top:0; color: #16a34a; font-size: clamp(1.5rem, 2vw, 2rem);">Our Solutions</h3>
+                    <ul style="margin-top: 1.5rem;">
+                        <li>Implemented robust <strong>connection pooling</strong> in Prisma to manage DB instances efficiently.</li>
+                        <li>Added strict <strong>optional chaining (`?.`)</strong> and fallback values to sanitize incoming data.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 10: Future Enhancements -->
+        <section class="slide">
+            <h2>Future Enhancements</h2>
+            <div class="split-layout" style="margin-top: 2rem; align-items: start;">
+                <div class="card" style="background: var(--bg-color);">
+                    <h3 style="color: var(--primary); font-size: clamp(1.5rem, 2vw, 2rem);">Two More Months</h3>
+                    <ul style="margin-top: 1.5rem;">
+                        <li><strong>Social Features:</strong> Follow friends, share reading lists, and write public book reviews.</li>
+                        <li><strong>Gamification:</strong> Interactive dashboard widgets to track custom monthly/yearly reading goals.</li>
+                        <li><strong>AI Recommendations:</strong> Suggesting books based on reading history.</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: var(--bg-color);">
+                    <h3 style="color: var(--primary); font-size: clamp(1.5rem, 2vw, 2rem);">Scalability Path</h3>
+                    <ul style="margin-top: 1.5rem;">
+                        <li><strong>Caching Layer:</strong> Implement Redis to store frequent search queries, drastically reducing external API costs.</li>
+                        <li><strong>Infrastructure Upgrade:</strong> Migrate to a dedicated database tier (AWS RDS) for high concurrency handling.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Floating Pill Controls -->
+    <div class="controls-container">
+        <div class="controls">
+            <button onclick="prevSlide()" id="prevBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Prev
+            </button>
+            <span class="progress-indicator" id="slideIndicator">1 / 10</span>
+            <button onclick="nextSlide()" id="nextBtn">
+                Next
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript for Presentation Logic -->
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const slideIndicator = document.getElementById('slideIndicator');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            // Update UI elements
+            slideIndicator.innerText = `${currentSlide + 1} / ${slides.length}`;
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+            
+            // Update Progress Bar
+            const progressPercentage = ((currentSlide) / (slides.length - 1)) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlides();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlides();
+            }
+        }
+
+        // Keyboard navigation support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // Touch Swipe Support for Tablets/Mobile/TV Touchscreens
+        let touchStartX = 0;
+        let touchEndX = 0;
+        
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) nextSlide();
+            if (touchEndX > touchStartX + 50) prevSlide();
+        }
+
+        // Initialize presentation
+        updateSlides();
+    </script>
+</body>
+</html>
